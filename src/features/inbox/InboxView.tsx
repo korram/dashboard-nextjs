@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Send, Video } from "lucide-react";
 import { ClayCard } from "@/components/ui/ClayCard";
@@ -18,8 +18,26 @@ export function InboxView() {
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
 
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
   const activeConv =
     conversations.find((c) => c.id === selectedId) ?? conversations[0];
+
+  // Auto-scroll to latest message whenever conversation, messages, or typing indicator changes
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      if (bottomRef.current) {
+        bottomRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+      } else if (messagesRef.current) {
+        messagesRef.current.scrollTo({
+          top: messagesRef.current.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [activeConv?.id, activeConv?.messages.length, typing]);
 
   const handleSend = (e: FormEvent) => {
     e.preventDefault();
@@ -43,10 +61,10 @@ export function InboxView() {
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
-      className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[540px]"
+      className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[540px] w-full min-w-0"
     >
       {/* Left Conversations */}
-      <ClayCard className="p-4 lg:col-span-4 flex flex-col">
+      <ClayCard className="p-4 lg:col-span-4 flex flex-col min-w-0 overflow-hidden">
         <div className="flex items-center justify-between px-1 pb-3 border-b border-purple-100">
           <h3 className="text-base font-extrabold">Conversations</h3>
           <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-clay-deep">
@@ -96,42 +114,50 @@ export function InboxView() {
       </ClayCard>
 
       {/* Right Chat Thread */}
-      <ClayCard className="p-4 sm:p-5 lg:col-span-8 flex flex-col">
-        <div className="flex items-center justify-between gap-3 pb-3 border-b border-purple-100">
-          <div className="flex items-center gap-3 min-w-0">
+      <ClayCard className="p-3.5 sm:p-5 lg:col-span-8 flex flex-col min-w-0 overflow-hidden">
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-purple-100 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div
-              className={`w-11 h-11 rounded-full bg-gradient-to-br ${activeConv.avatarColor} text-white text-sm font-bold flex items-center justify-center shadow-sm shrink-0`}
+              className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br ${activeConv.avatarColor} text-white text-sm font-bold flex items-center justify-center shadow-sm shrink-0`}
             >
               {activeConv.initials}
             </div>
-            <div className="min-w-0">
-              <h4 className="text-base font-extrabold truncate">{activeConv.name}</h4>
-              <p className="text-xs text-clay-muted truncate">{activeConv.role}</p>
+            <div className="min-w-0 flex-1">
+              <h4 className="text-sm sm:text-base font-extrabold truncate">
+                {activeConv.name}
+              </h4>
+              <p className="text-[11px] sm:text-xs text-clay-muted truncate">
+                {activeConv.role}
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => addToast(`Video call invite sent to ${activeConv.name}`)}
-            className="clay-btn-soft px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0"
+            aria-label="Start video call"
+            className="clay-btn-soft px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0"
           >
             <Video className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Call</span>
           </button>
         </div>
 
-        <div className="flex-1 py-4 space-y-3 overflow-y-auto max-h-[380px]">
+        <div
+          ref={messagesRef}
+          className="flex-1 py-4 px-1 space-y-3 overflow-y-auto overflow-x-hidden max-h-[380px] sm:max-h-[420px] min-h-[260px] scroll-smooth"
+        >
           {activeConv.messages.map((m) => (
             <motion.div
               key={m.id}
               initial={{ opacity: 0, y: 10, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={claySpring}
-              className={`flex flex-col ${
+              className={`flex flex-col min-w-0 ${
                 m.from === "me" ? "items-end" : "items-start"
               }`}
             >
               <div
-                className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm shadow-sm ${
+                className={`max-w-[85%] sm:max-w-[78%] break-words px-3.5 sm:px-4 py-2.5 rounded-2xl text-sm shadow-sm ${
                   m.from === "me"
                     ? "bg-gradient-to-br from-[#8b6eff] to-[#6845eb] text-white rounded-br-sm"
                     : "bg-white border border-purple-100 text-clay-ink rounded-bl-sm"
@@ -139,7 +165,9 @@ export function InboxView() {
               >
                 {m.text}
               </div>
-              <span className="text-[10px] text-[#8c84b3] mt-1 px-1">{m.time}</span>
+              <span className="text-[10px] text-[#8c84b3] mt-1 px-1">
+                {m.time}
+              </span>
             </motion.div>
           ))}
           {typing && (
@@ -151,23 +179,25 @@ export function InboxView() {
               </div>
             </div>
           )}
+          <div ref={bottomRef} className="h-1 shrink-0" />
         </div>
 
         <form
           onSubmit={handleSend}
-          className="pt-3 border-t border-purple-100 flex items-center gap-2.5"
+          className="pt-3 border-t border-purple-100 flex items-center gap-2 min-w-0"
         >
           <input
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={`Write a reply to ${activeConv.name}...`}
-            className="clay-input flex-1 rounded-full px-4 py-2.5 text-sm"
+            className="clay-input flex-1 min-w-0 rounded-full px-3.5 sm:px-4 py-2.5 text-sm"
             required
           />
           <button
             type="submit"
-            className="clay-btn-primary px-5 py-2.5 rounded-full text-sm font-bold flex items-center gap-1.5 shrink-0"
+            aria-label="Send message"
+            className="clay-btn-primary w-10 h-10 sm:w-auto sm:px-5 sm:py-2.5 rounded-full text-sm font-bold flex items-center justify-center gap-1.5 shrink-0"
           >
             <Send className="w-4 h-4" />
             <span className="hidden sm:inline">Send</span>
