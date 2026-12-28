@@ -42,14 +42,13 @@ export function InboxView() {
     return () => cancelAnimationFrame(raf);
   }, [activeConv?.id, activeConv?.messages.length, typing]);
 
-  // Keep latest message visible and prevent iOS Safari visualViewport scroll gap when keyboard opens
+  // Keep latest message visible when iOS Chrome/Edge/Safari visualViewport resizes
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
     const handleResize = () => {
       if (!inputFocusedRef.current || window.innerWidth >= 1024) return;
       requestAnimationFrame(() => {
-        window.scrollTo(0, 0);
         scrollMessagesToBottom(false);
       });
     };
@@ -254,9 +253,9 @@ export function InboxView() {
               inputFocusedRef.current = true;
               if (window.innerWidth < 1024) {
                 requestAnimationFrame(() => {
-                  window.scrollTo(0, 0);
                   scrollMessagesToBottom(false);
                 });
+                window.setTimeout(() => scrollMessagesToBottom(false), 320);
               }
             }}
             onBlur={() => {

@@ -36,16 +36,27 @@ export function AppShell({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     const mobileQuery = window.matchMedia("(max-width: 1023px)");
     let blurTimer: number | null = null;
+    let settleTimers: number[] = [];
 
-    const syncViewportHeight = () => {
+    const clearSettleTimers = () => {
+      for (const id of settleTimers) {
+        window.clearTimeout(id);
+      }
+      settleTimers = [];
+    };
+
+    const syncVisualViewport = () => {
       const vv = window.visualViewport;
       if (!vv) return;
       root.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+      root.style.setProperty("--vv-top", `${Math.max(0, Math.round(vv.offsetTop))}px`);
     };
 
     const closeKeyboardMode = () => {
+      clearSettleTimers();
       delete root.dataset.keyboardOpen;
       root.style.removeProperty("--vvh");
+      root.style.removeProperty("--vv-top");
     };
 
     const openKeyboardMode = () => {
@@ -55,7 +66,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         blurTimer = null;
       }
       root.dataset.keyboardOpen = "true";
-      syncViewportHeight();
+      syncVisualViewport();
+      // iOS Chrome/Edge (WKWebView) animates keyboard & offsetTop after focusin
+      clearSettleTimers();
+      settleTimers = [
+        window.setTimeout(syncVisualViewport, 100),
+        window.setTimeout(syncVisualViewport, 280),
+        window.setTimeout(syncVisualViewport, 500),
+      ];
     };
 
     const handleFocusIn = (e: FocusEvent) => {
@@ -74,9 +92,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       }, 120);
     };
 
-    const handleViewportResize = () => {
+    const handleViewportUpdate = () => {
       if (root.dataset.keyboardOpen === "true" && mobileQuery.matches) {
-        syncViewportHeight();
+        syncVisualViewport();
       }
     };
 
@@ -88,14 +106,16 @@ export function AppShell({ children }: { children: ReactNode }) {
 
     document.addEventListener("focusin", handleFocusIn);
     document.addEventListener("focusout", handleFocusOut);
-    window.visualViewport?.addEventListener("resize", handleViewportResize);
+    window.visualViewport?.addEventListener("resize", handleViewportUpdate);
+    window.visualViewport?.addEventListener("scroll", handleViewportUpdate);
     mobileQuery.addEventListener("change", handleMediaChange);
 
     return () => {
       if (blurTimer !== null) window.clearTimeout(blurTimer);
       document.removeEventListener("focusin", handleFocusIn);
       document.removeEventListener("focusout", handleFocusOut);
-      window.visualViewport?.removeEventListener("resize", handleViewportResize);
+      window.visualViewport?.removeEventListener("resize", handleViewportUpdate);
+      window.visualViewport?.removeEventListener("scroll", handleViewportUpdate);
       mobileQuery.removeEventListener("change", handleMediaChange);
       closeKeyboardMode();
     };

@@ -211,16 +211,25 @@ body {
     html[data-keyboard-open="true"] body:has(.inbox-layout) {
       height: var(--vvh, 100dvh);
       overflow: hidden;
+      overscroll-behavior: none;
     }
 
+    /* Pin /inbox to exact visualViewport rect on iOS Chrome/Edge/Safari (WKWebView) */
     html[data-keyboard-open="true"] .app-shell-outer:has(.inbox-layout) {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: var(--vv-top, 0px);
       height: var(--vvh, 100dvh);
       min-height: 0;
+      padding: 0.375rem 0.5rem 0.25rem;
+      overflow: hidden;
     }
 
     html[data-keyboard-open="true"] .app-shell:has(.inbox-layout) {
       height: 100%;
       min-height: 0;
+      padding: 0.375rem;
     }
 
     html[data-keyboard-open="true"] .app-shell:has(.inbox-layout) .app-shell-content {
@@ -231,12 +240,18 @@ body {
       display: flex;
       flex-direction: column;
       min-height: 0;
+      padding-left: 0;
+      padding-right: 0;
     }
 
     html[data-keyboard-open="true"] .app-shell:has(.inbox-layout) .inbox-layout {
       height: auto;
       flex: 1 1 0%;
       min-height: 0;
+    }
+
+    html[data-keyboard-open="true"] .app-shell:has(.inbox-layout) .inbox-chat-card {
+      padding: 0.5rem 0.625rem;
     }
   }
 }
