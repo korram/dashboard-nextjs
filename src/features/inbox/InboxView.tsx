@@ -19,22 +19,19 @@ export function InboxView() {
   const [typing, setTyping] = useState(false);
 
   const messagesRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
 
   const activeConv =
     conversations.find((c) => c.id === selectedId) ?? conversations[0];
 
-  // Auto-scroll to latest message whenever conversation, messages, or typing indicator changes
+  // Auto-scroll only the inner messages container so the page doesn't jump behind FloatingDock
   useEffect(() => {
+    const el = messagesRef.current;
+    if (!el) return;
     const raf = requestAnimationFrame(() => {
-      if (bottomRef.current) {
-        bottomRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
-      } else if (messagesRef.current) {
-        messagesRef.current.scrollTo({
-          top: messagesRef.current.scrollHeight,
-          behavior: "smooth",
-        });
-      }
+      el.scrollTo({
+        top: el.scrollHeight,
+        behavior: "smooth",
+      });
     });
     return () => cancelAnimationFrame(raf);
   }, [activeConv?.id, activeConv?.messages.length, typing]);
@@ -61,17 +58,17 @@ export function InboxView() {
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
-      className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[540px] w-full min-w-0"
+      className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full min-w-0 lg:h-[calc(100dvh-16.5rem)] lg:min-h-[440px] lg:max-h-[720px]"
     >
       {/* Left Conversations */}
-      <ClayCard className="p-4 lg:col-span-4 flex flex-col min-w-0 overflow-hidden">
-        <div className="flex items-center justify-between px-1 pb-3 border-b border-purple-100">
+      <ClayCard className="p-4 lg:col-span-4 flex flex-col min-w-0 min-h-0 max-h-[300px] lg:max-h-none overflow-hidden">
+        <div className="flex items-center justify-between px-1 pb-3 border-b border-purple-100 shrink-0">
           <h3 className="text-base font-extrabold">Conversations</h3>
           <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-clay-deep">
             {conversations.filter((c) => c.unread).length} unread
           </span>
         </div>
-        <div className="mt-3 space-y-2 overflow-y-auto flex-1">
+        <div className="mt-3 space-y-2 overflow-y-auto flex-1 min-h-0 pr-1">
           {conversations.map((conv) => {
             const selected = conv.id === activeConv.id;
             return (
@@ -114,8 +111,8 @@ export function InboxView() {
       </ClayCard>
 
       {/* Right Chat Thread */}
-      <ClayCard className="p-3.5 sm:p-5 lg:col-span-8 flex flex-col min-w-0 overflow-hidden">
-        <div className="flex items-center justify-between gap-2 pb-3 border-b border-purple-100 min-w-0">
+      <ClayCard className="p-3.5 sm:p-5 lg:col-span-8 flex flex-col min-w-0 min-h-0 h-[480px] sm:h-[520px] lg:h-full overflow-hidden">
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-purple-100 min-w-0 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div
               className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br ${activeConv.avatarColor} text-white text-sm font-bold flex items-center justify-center shadow-sm shrink-0`}
@@ -144,7 +141,7 @@ export function InboxView() {
 
         <div
           ref={messagesRef}
-          className="flex-1 py-4 px-1 space-y-3 overflow-y-auto overflow-x-hidden max-h-[380px] sm:max-h-[420px] min-h-[260px] scroll-smooth"
+          className="flex-1 min-h-0 py-4 px-1 space-y-3 overflow-y-auto overflow-x-hidden scroll-smooth"
         >
           {activeConv.messages.map((m) => (
             <motion.div
@@ -179,12 +176,11 @@ export function InboxView() {
               </div>
             </div>
           )}
-          <div ref={bottomRef} className="h-1 shrink-0" />
         </div>
 
         <form
           onSubmit={handleSend}
-          className="pt-3 border-t border-purple-100 flex items-center gap-2 min-w-0"
+          className="pt-3 border-t border-purple-100 flex items-center gap-2 min-w-0 shrink-0"
         >
           <input
             type="text"
