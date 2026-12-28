@@ -15,7 +15,7 @@ export function FloatingDock() {
   const dockItems = NAV_ITEMS.filter((item) => item.inDock);
 
   return (
-    <div className="floating-dock-wrap fixed bottom-4 left-1/2 -translate-x-1/2 z-30 px-2 max-w-[96vw]">
+    <div className="floating-dock-wrap fixed bottom-3 left-1/2 -translate-x-1/2 z-30 px-2 max-w-[96vw]">
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.94 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}

@@ -79,7 +79,7 @@ export function InboxView() {
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
-      className="inbox-layout flex flex-col gap-2.5 h-[calc(100dvh-12.5rem)] sm:h-[calc(100dvh-15rem)] min-h-[380px] lg:grid lg:grid-cols-12 lg:gap-4 lg:h-[calc(100dvh-16.5rem)] lg:min-h-[440px] lg:max-h-[720px] w-full min-w-0"
+      className="inbox-layout flex flex-col gap-2.5 h-[calc(100dvh-11.25rem)] sm:h-[calc(100dvh-13.5rem)] min-h-0 lg:grid lg:grid-cols-12 lg:gap-4 lg:h-full w-full min-w-0"
     >
       {/* Mobile Compact Conversation Strip */}
       <ClayCard className="inbox-mobile-strip p-2 lg:hidden shrink-0 overflow-hidden">
@@ -132,7 +132,7 @@ export function InboxView() {
             {unreadCount} unread
           </span>
         </div>
-        <div className="mt-3 space-y-2 overflow-y-auto flex-1 min-h-0 pr-1">
+        <div className="mt-3 space-y-2 overflow-y-auto overscroll-contain flex-1 min-h-0 pr-1">
           {conversations.map((conv) => {
             const selected = conv.id === activeConv.id;
             return (
@@ -205,7 +205,7 @@ export function InboxView() {
 
         <div
           ref={messagesRef}
-          className="flex-1 min-h-0 py-3 sm:py-4 px-1 space-y-3 overflow-y-auto overflow-x-hidden scroll-smooth"
+          className="flex-1 min-h-0 py-3 sm:py-4 px-1 space-y-3 overflow-y-auto overflow-x-hidden overscroll-contain scroll-smooth"
         >
           {activeConv.messages.map((m) => (
             <motion.div

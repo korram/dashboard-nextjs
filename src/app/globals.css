@@ -11,6 +11,7 @@
 html,
 body {
   min-height: 100%;
+  overscroll-behavior-y: none;
   color: var(--text-main);
   background:
     radial-gradient(circle at 12% 18%, rgba(210, 194, 255, 0.85) 0%, transparent 45%),
@@ -18,7 +19,6 @@ body {
     radial-gradient(circle at 82% 85%, rgba(196, 224, 255, 0.80) 0%, transparent 45%),
     radial-gradient(circle at 18% 82%, rgba(255, 236, 196, 0.65) 0%, transparent 42%),
     var(--bg-canvas);
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -131,6 +131,44 @@ body {
   display: none;
 }
 
+/* Lock outer viewport on /inbox so dragging to bottom never reveals empty space */
+@supports selector(:has(*)) {
+  html:has(.inbox-layout),
+  body:has(.inbox-layout) {
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .app-shell-outer:has(.inbox-layout) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-shell:has(.inbox-layout) {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .app-shell:has(.inbox-layout) .app-shell-content {
+    min-height: 0;
+  }
+
+  .app-shell:has(.inbox-layout) .app-shell-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .app-shell:has(.inbox-layout) .inbox-layout {
+    height: auto;
+    flex: 1 1 0%;
+    min-height: 0;
+  }
+}
+
 /* Mobile keyboard open: hide FloatingDock and fit Inbox snugly above keyboard */
 @media (max-width: 1023px) {
   html[data-keyboard-open="true"] .floating-dock-wrap {
@@ -169,9 +207,20 @@ body {
   }
 
   @supports selector(:has(*)) {
+    html[data-keyboard-open="true"]:has(.inbox-layout),
+    html[data-keyboard-open="true"] body:has(.inbox-layout) {
+      height: var(--vvh, 100dvh);
+      overflow: hidden;
+    }
+
+    html[data-keyboard-open="true"] .app-shell-outer:has(.inbox-layout) {
+      height: var(--vvh, 100dvh);
+      min-height: 0;
+    }
+
     html[data-keyboard-open="true"] .app-shell:has(.inbox-layout) {
-      height: calc(var(--vvh, 100dvh) - 1rem);
-      min-height: 220px;
+      height: 100%;
+      min-height: 0;
     }
 
     html[data-keyboard-open="true"] .app-shell:has(.inbox-layout) .app-shell-content {
