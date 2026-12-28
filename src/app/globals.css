@@ -91,7 +91,7 @@ body {
 .clay-input:focus {
   outline: none;
   border-color: rgba(124, 92, 252, 0.55);
-  box-shadow: 0 0 0 4px rgba(124, 92, 252, 0.14);
+  box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.14);
 }
 
 .clay-dock {
@@ -129,4 +129,65 @@ body {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Mobile keyboard open: hide FloatingDock and fit Inbox snugly above keyboard */
+@media (max-width: 1023px) {
+  html[data-keyboard-open="true"] .floating-dock-wrap {
+    display: none;
+  }
+
+  html[data-keyboard-open="true"] .app-shell-outer {
+    padding: 0.5rem;
+    min-height: var(--vvh, 100dvh);
+  }
+
+  html[data-keyboard-open="true"] .app-shell {
+    padding: 0.5rem;
+    min-height: calc(var(--vvh, 100dvh) - 1rem);
+  }
+
+  html[data-keyboard-open="true"] .app-topbar {
+    padding-bottom: 0.5rem;
+  }
+
+  html[data-keyboard-open="true"] .app-shell-main {
+    padding-bottom: 0;
+  }
+
+  html[data-keyboard-open="true"] .inbox-mobile-strip {
+    display: none;
+  }
+
+  html[data-keyboard-open="true"] .inbox-layout {
+    height: calc(var(--vvh, 100dvh) - 5.5rem);
+    min-height: 200px;
+  }
+
+  html[data-keyboard-open="true"] .inbox-chat-card {
+    padding: 0.625rem 0.75rem;
+  }
+
+  @supports selector(:has(*)) {
+    html[data-keyboard-open="true"] .app-shell:has(.inbox-layout) {
+      height: calc(var(--vvh, 100dvh) - 1rem);
+      min-height: 220px;
+    }
+
+    html[data-keyboard-open="true"] .app-shell:has(.inbox-layout) .app-shell-content {
+      min-height: 0;
+    }
+
+    html[data-keyboard-open="true"] .app-shell:has(.inbox-layout) .app-shell-main {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    html[data-keyboard-open="true"] .app-shell:has(.inbox-layout) .inbox-layout {
+      height: auto;
+      flex: 1 1 0%;
+      min-height: 0;
+    }
+  }
 }

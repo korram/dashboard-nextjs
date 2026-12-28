@@ -29,7 +29,7 @@ export function TasksView() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Add a new follow-up task..."
-            className="clay-input flex-1 rounded-full px-4 py-2.5 text-sm"
+            className="clay-input flex-1 rounded-full px-4 py-2 sm:py-2.5 text-base sm:text-sm"
             required
           />
           <button

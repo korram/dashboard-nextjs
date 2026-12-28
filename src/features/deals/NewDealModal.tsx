@@ -75,7 +75,7 @@ export function NewDealModal() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Cloud Analytics Suite"
-                  className="clay-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
+                  className="clay-input w-full rounded-2xl px-3.5 py-2 sm:py-2.5 text-base sm:text-sm"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -89,7 +89,7 @@ export function NewDealModal() {
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
                     placeholder="e.g. Orbit Logistics"
-                    className="clay-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
+                    className="clay-input w-full rounded-2xl px-3.5 py-2 sm:py-2.5 text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -103,7 +103,7 @@ export function NewDealModal() {
                     required
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
-                    className="clay-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
+                    className="clay-input w-full rounded-2xl px-3.5 py-2 sm:py-2.5 text-base sm:text-sm"
                   />
                 </div>
               </div>
@@ -115,7 +115,7 @@ export function NewDealModal() {
                   <select
                     value={stage}
                     onChange={(e) => setStage(e.target.value as DealStage)}
-                    className="clay-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
+                    className="clay-input w-full rounded-2xl px-3.5 py-2 sm:py-2.5 text-base sm:text-sm"
                   >
                     {DEAL_STAGES.map((st) => (
                       <option key={st} value={st}>
@@ -131,7 +131,7 @@ export function NewDealModal() {
                   <select
                     value={owner}
                     onChange={(e) => setOwner(e.target.value as Deal["owner"])}
-                    className="clay-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
+                    className="clay-input w-full rounded-2xl px-3.5 py-2 sm:py-2.5 text-base sm:text-sm"
                   >
                     <option value="Mia">Mia (Me)</option>
                     <option value="Olivia">Olivia</option>

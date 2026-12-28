@@ -1,20 +1,115 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { FloatingDock } from "./FloatingDock";
 import { ToastStack } from "@/components/ui/ToastStack";
 import { NewDealModal } from "@/features/deals/NewDealModal";
 
+const NON_TEXT_INPUT_TYPES = new Set([
+  "checkbox",
+  "radio",
+  "button",
+  "submit",
+  "reset",
+  "range",
+  "file",
+  "color",
+  "hidden",
+  "image",
+]);
+
+function isTextInputElement(el: EventTarget | null): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.isContentEditable) return true;
+  if (el.tagName === "TEXTAREA") return true;
+  if (el.tagName === "INPUT") {
+    const type = ((el as HTMLInputElement).type || "text").toLowerCase();
+    return !NON_TEXT_INPUT_TYPES.has(type);
+  }
+  return false;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const root = document.documentElement;
+    const mobileQuery = window.matchMedia("(max-width: 1023px)");
+    let blurTimer: number | null = null;
+
+    const syncViewportHeight = () => {
+      const vv = window.visualViewport;
+      if (!vv) return;
+      root.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+    };
+
+    const closeKeyboardMode = () => {
+      delete root.dataset.keyboardOpen;
+      root.style.removeProperty("--vvh");
+    };
+
+    const openKeyboardMode = () => {
+      if (!mobileQuery.matches) return;
+      if (blurTimer !== null) {
+        window.clearTimeout(blurTimer);
+        blurTimer = null;
+      }
+      root.dataset.keyboardOpen = "true";
+      syncViewportHeight();
+    };
+
+    const handleFocusIn = (e: FocusEvent) => {
+      if (mobileQuery.matches && isTextInputElement(e.target)) {
+        openKeyboardMode();
+      }
+    };
+
+    const handleFocusOut = () => {
+      if (blurTimer !== null) window.clearTimeout(blurTimer);
+      blurTimer = window.setTimeout(() => {
+        blurTimer = null;
+        if (!mobileQuery.matches || !isTextInputElement(document.activeElement)) {
+          closeKeyboardMode();
+        }
+      }, 120);
+    };
+
+    const handleViewportResize = () => {
+      if (root.dataset.keyboardOpen === "true" && mobileQuery.matches) {
+        syncViewportHeight();
+      }
+    };
+
+    const handleMediaChange = (e: MediaQueryListEvent) => {
+      if (!e.matches) {
+        closeKeyboardMode();
+      }
+    };
+
+    document.addEventListener("focusin", handleFocusIn);
+    document.addEventListener("focusout", handleFocusOut);
+    window.visualViewport?.addEventListener("resize", handleViewportResize);
+    mobileQuery.addEventListener("change", handleMediaChange);
+
+    return () => {
+      if (blurTimer !== null) window.clearTimeout(blurTimer);
+      document.removeEventListener("focusin", handleFocusIn);
+      document.removeEventListener("focusout", handleFocusOut);
+      window.visualViewport?.removeEventListener("resize", handleViewportResize);
+      mobileQuery.removeEventListener("change", handleMediaChange);
+      closeKeyboardMode();
+    };
+  }, []);
+
   return (
-    <div className="p-2 pb-24 sm:p-4 sm:pb-28 lg:p-6 lg:pb-28 min-h-screen">
+    <div className="app-shell-outer p-2 pb-24 sm:p-4 sm:pb-28 lg:p-6 lg:pb-28 min-h-[100dvh]">
       <div className="app-shell max-w-[1440px] mx-auto rounded-[28px] sm:rounded-shell p-3 sm:p-4 lg:p-5 flex gap-4 lg:gap-5 min-h-[calc(100dvh-6.5rem)] sm:min-h-[calc(100dvh-8rem)] lg:min-h-[calc(100dvh-8.5rem)] relative">
         <Sidebar />
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="app-shell-content flex-1 flex flex-col min-w-0">
           <TopBar />
-          <main className="flex-1 min-w-0 px-1 sm:px-2 pb-4">{children}</main>
+          <main className="app-shell-main flex-1 min-w-0 px-1 sm:px-2 pb-4">
+            {children}
+          </main>
         </div>
       </div>
 

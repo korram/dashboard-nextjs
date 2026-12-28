@@ -39,7 +39,7 @@ export function TopBar() {
     : [];
 
   return (
-    <header className="flex items-center justify-between gap-3 px-1 sm:px-2 pb-4">
+    <header className="app-topbar flex items-center justify-between gap-3 px-1 sm:px-2 pb-4">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -67,7 +67,7 @@ export function TopBar() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search contacts, deals..."
-          className="clay-input w-full rounded-full pl-11 pr-4 py-2.5 text-sm text-clay-ink placeholder-[#8c84b3]"
+          className="clay-input w-full rounded-full pl-11 pr-4 py-2.5 text-base lg:text-sm text-clay-ink placeholder-[#8c84b3]"
         />
         {q && (
           <div className="absolute top-full left-0 right-0 mt-2 clay-panel shadow-clay-panel p-2 z-40 max-h-72 overflow-y-auto">

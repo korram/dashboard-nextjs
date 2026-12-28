@@ -19,23 +19,43 @@ export function InboxView() {
   const [typing, setTyping] = useState(false);
 
   const messagesRef = useRef<HTMLDivElement>(null);
+  const inputFocusedRef = useRef(false);
 
   const activeConv =
     conversations.find((c) => c.id === selectedId) ?? conversations[0];
   const unreadCount = conversations.filter((c) => c.unread).length;
 
-  // Auto-scroll only the inner messages container so the page doesn't jump behind FloatingDock
-  useEffect(() => {
+  const scrollMessagesToBottom = (smooth = false) => {
     const el = messagesRef.current;
     if (!el) return;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: smooth ? "smooth" : "auto",
+    });
+  };
+
+  // Auto-scroll only the inner messages container so the page doesn't jump behind FloatingDock
+  useEffect(() => {
     const raf = requestAnimationFrame(() => {
-      el.scrollTo({
-        top: el.scrollHeight,
-        behavior: typing ? "smooth" : "auto",
-      });
+      scrollMessagesToBottom(typing);
     });
     return () => cancelAnimationFrame(raf);
   }, [activeConv?.id, activeConv?.messages.length, typing]);
+
+  // Keep latest message visible and prevent iOS Safari visualViewport scroll gap when keyboard opens
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const handleResize = () => {
+      if (!inputFocusedRef.current || window.innerWidth >= 1024) return;
+      requestAnimationFrame(() => {
+        window.scrollTo(0, 0);
+        scrollMessagesToBottom(false);
+      });
+    };
+    vv.addEventListener("resize", handleResize);
+    return () => vv.removeEventListener("resize", handleResize);
+  }, []);
 
   const handleSend = (e: FormEvent) => {
     e.preventDefault();
@@ -59,10 +79,10 @@ export function InboxView() {
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
-      className="flex flex-col gap-2.5 h-[calc(100dvh-12.5rem)] min-h-[380px] lg:grid lg:grid-cols-12 lg:gap-4 lg:h-[calc(100dvh-16.5rem)] lg:min-h-[440px] lg:max-h-[720px] w-full min-w-0"
+      className="inbox-layout flex flex-col gap-2.5 h-[calc(100dvh-12.5rem)] sm:h-[calc(100dvh-15rem)] min-h-[380px] lg:grid lg:grid-cols-12 lg:gap-4 lg:h-[calc(100dvh-16.5rem)] lg:min-h-[440px] lg:max-h-[720px] w-full min-w-0"
     >
       {/* Mobile Compact Conversation Strip */}
-      <ClayCard className="p-2 lg:hidden shrink-0 overflow-hidden">
+      <ClayCard className="inbox-mobile-strip p-2 lg:hidden shrink-0 overflow-hidden">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           {conversations.map((conv) => {
             const selected = conv.id === activeConv.id;
@@ -155,7 +175,7 @@ export function InboxView() {
       </ClayCard>
 
       {/* Right Chat Thread */}
-      <ClayCard className="p-3 sm:p-5 flex-1 min-h-0 lg:col-span-8 flex flex-col min-w-0 overflow-hidden">
+      <ClayCard className="inbox-chat-card p-3 sm:p-5 flex-1 min-h-0 lg:col-span-8 flex flex-col min-w-0 overflow-hidden">
         <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-purple-100 min-w-0 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div
@@ -230,12 +250,25 @@ export function InboxView() {
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            onFocus={() => {
+              inputFocusedRef.current = true;
+              if (window.innerWidth < 1024) {
+                requestAnimationFrame(() => {
+                  window.scrollTo(0, 0);
+                  scrollMessagesToBottom(false);
+                });
+              }
+            }}
+            onBlur={() => {
+              inputFocusedRef.current = false;
+            }}
             placeholder={`Write a reply to ${activeConv.name}...`}
-            className="clay-input flex-1 min-w-0 rounded-full px-3.5 sm:px-4 py-2.5 text-sm"
+            className="clay-input flex-1 min-w-0 rounded-full px-3.5 sm:px-4 py-2 sm:py-2.5 text-base sm:text-sm"
             required
           />
           <button
             type="submit"
+            onMouseDown={(e) => e.preventDefault()}
             aria-label="Send message"
             className="clay-btn-primary w-10 h-10 sm:w-auto sm:px-5 sm:py-2.5 rounded-full text-sm font-bold flex items-center justify-center gap-1.5 shrink-0"
           >
