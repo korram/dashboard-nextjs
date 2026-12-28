@@ -1,0 +1,10 @@
+.git
+.gitignore
+.next
+node_modules
+k8s
+README.md
+ARCHITECTURE.md
+Dockerfile
+.dockerignore
+*.log

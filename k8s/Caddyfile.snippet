@@ -1,0 +1,10 @@
+# เพิ่มต่อท้าย /etc/caddy/Caddyfile (อย่าลบบล็อก stayhopeful.duckdns.org เดิม)
+
+https://uwsystem.duckdns.org {
+    tls {
+        issuer acme {
+            disable_http_challenge
+        }
+    }
+    reverse_proxy 127.0.0.1:30080
+}
