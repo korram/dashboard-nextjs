@@ -22,6 +22,7 @@ export function InboxView() {
 
   const activeConv =
     conversations.find((c) => c.id === selectedId) ?? conversations[0];
+  const unreadCount = conversations.filter((c) => c.unread).length;
 
   // Auto-scroll only the inner messages container so the page doesn't jump behind FloatingDock
   useEffect(() => {
@@ -30,7 +31,7 @@ export function InboxView() {
     const raf = requestAnimationFrame(() => {
       el.scrollTo({
         top: el.scrollHeight,
-        behavior: "smooth",
+        behavior: typing ? "smooth" : "auto",
       });
     });
     return () => cancelAnimationFrame(raf);
@@ -58,14 +59,57 @@ export function InboxView() {
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
-      className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full min-w-0 lg:h-[calc(100dvh-16.5rem)] lg:min-h-[440px] lg:max-h-[720px]"
+      className="flex flex-col gap-2.5 h-[calc(100dvh-12.5rem)] min-h-[380px] lg:grid lg:grid-cols-12 lg:gap-4 lg:h-[calc(100dvh-16.5rem)] lg:min-h-[440px] lg:max-h-[720px] w-full min-w-0"
     >
-      {/* Left Conversations */}
-      <ClayCard className="p-4 lg:col-span-4 flex flex-col min-w-0 min-h-0 max-h-[300px] lg:max-h-none overflow-hidden">
+      {/* Mobile Compact Conversation Strip */}
+      <ClayCard className="p-2 lg:hidden shrink-0 overflow-hidden">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          {conversations.map((conv) => {
+            const selected = conv.id === activeConv.id;
+            return (
+              <button
+                key={conv.id}
+                type="button"
+                onClick={() => {
+                  setSelectedId(conv.id);
+                  markConversationRead(conv.id);
+                }}
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-full shrink-0 transition ${
+                  selected
+                    ? "bg-gradient-to-r from-purple-100 to-pink-50 border border-purple-200 shadow-sm"
+                    : "bg-white/60 border border-transparent hover:bg-white/80"
+                }`}
+              >
+                <span className="relative shrink-0">
+                  <span
+                    className={`w-7 h-7 rounded-full bg-gradient-to-br ${conv.avatarColor} text-white text-[10px] font-bold flex items-center justify-center shadow-sm`}
+                  >
+                    {conv.initials}
+                  </span>
+                  {conv.unread && (
+                    <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-clay-primary ring-2 ring-white" />
+                  )}
+                </span>
+                <span className="text-xs font-bold text-clay-ink whitespace-nowrap">
+                  {conv.name.split(" ")[0]}
+                </span>
+              </button>
+            );
+          })}
+          {unreadCount > 0 && (
+            <span className="ml-auto px-2 py-1 rounded-full text-[10px] font-bold bg-purple-100 text-clay-deep shrink-0 whitespace-nowrap">
+              {unreadCount} unread
+            </span>
+          )}
+        </div>
+      </ClayCard>
+
+      {/* Desktop Left Conversations */}
+      <ClayCard className="hidden lg:flex p-4 lg:col-span-4 flex-col min-w-0 min-h-0 overflow-hidden">
         <div className="flex items-center justify-between px-1 pb-3 border-b border-purple-100 shrink-0">
           <h3 className="text-base font-extrabold">Conversations</h3>
           <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-clay-deep">
-            {conversations.filter((c) => c.unread).length} unread
+            {unreadCount} unread
           </span>
         </div>
         <div className="mt-3 space-y-2 overflow-y-auto flex-1 min-h-0 pr-1">
@@ -111,8 +155,8 @@ export function InboxView() {
       </ClayCard>
 
       {/* Right Chat Thread */}
-      <ClayCard className="p-3.5 sm:p-5 lg:col-span-8 flex flex-col min-w-0 min-h-0 h-[480px] sm:h-[520px] lg:h-full overflow-hidden">
-        <div className="flex items-center justify-between gap-2 pb-3 border-b border-purple-100 min-w-0 shrink-0">
+      <ClayCard className="p-3 sm:p-5 flex-1 min-h-0 lg:col-span-8 flex flex-col min-w-0 overflow-hidden">
+        <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-purple-100 min-w-0 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div
               className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br ${activeConv.avatarColor} text-white text-sm font-bold flex items-center justify-center shadow-sm shrink-0`}
@@ -141,7 +185,7 @@ export function InboxView() {
 
         <div
           ref={messagesRef}
-          className="flex-1 min-h-0 py-4 px-1 space-y-3 overflow-y-auto overflow-x-hidden scroll-smooth"
+          className="flex-1 min-h-0 py-3 sm:py-4 px-1 space-y-3 overflow-y-auto overflow-x-hidden scroll-smooth"
         >
           {activeConv.messages.map((m) => (
             <motion.div
@@ -180,7 +224,7 @@ export function InboxView() {
 
         <form
           onSubmit={handleSend}
-          className="pt-3 border-t border-purple-100 flex items-center gap-2 min-w-0 shrink-0"
+          className="pt-2.5 sm:pt-3 border-t border-purple-100 flex items-center gap-2 min-w-0 shrink-0"
         >
           <input
             type="text"
